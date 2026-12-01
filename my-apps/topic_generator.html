@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f1f5f9">
+  <title>그림 소재 & 컬러 뽑기</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+      color: #1e293b;
+      background: #f1f5f9;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 18px;
+      display: grid;
+      place-items: center;
+      background: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .app {
+      width: min(100%, 430px);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 25px;
+      box-shadow: 0 16px 45px rgba(15, 23, 42, .08);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-wrap { display: flex; align-items: center; gap: 9px; }
+    .header-icon { font-size: 23px; }
+    h1 { margin: 0; font-size: 17px; font-weight: 900; letter-spacing: -.04em; }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: #f1f5f9;
+    }
+
+    .tab {
+      padding: 10px 7px;
+      border: 0;
+      border-radius: 11px;
+      background: transparent;
+      color: #64748b;
+      font-size: 12px;
+      font-weight: 800;
+      transition: .18s ease;
+    }
+
+    .tab.active {
+      color: #4f46e5;
+      background: #fff;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, .10);
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 20px;
+    }
+
+    .section-label { color: #64748b; font-size: 11px; font-weight: 800; }
+
+    .topic-area { display: flex; flex-direction: column; gap: 8px; }
+
+    .keyword-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      min-height: 130px;
+    }
+
+    .keyword-card {
+      min-width: 0;
+      min-height: 130px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid #e2e8f0;
+      border-radius: 15px;
+      background: #f8fafc;
+      transition: background .18s ease, transform .18s ease;
+    }
+
+    .keyword-number {
+      width: 19px;
+      height: 19px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #e0e7ff;
+      color: #4f46e5;
+      font-size: 10px;
+      font-weight: 900;
+    }
+
+    .keyword-text {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      justify-content: center;
+      margin: 8px 0;
+      color: #334155;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.5;
+      text-align: center;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .sentence-view {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .sentence-card {
+      min-height: 122px;
+      padding: 18px 15px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #c7d2fe;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #eef2ff, #f8fafc);
+      text-align: center;
+    }
+
+    .sentence-label {
+      margin-bottom: 10px;
+      color: #818cf8;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: .03em;
+    }
+
+    .sentence-text {
+      margin: 0;
+      color: #1e293b;
+      font-size: 14px;
+      font-weight: 800;
+      line-height: 1.8;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .slot {
+      min-width: 0;
+      padding: 9px 6px;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      background: #f8fafc;
+      text-align: center;
+    }
+
+    .slot-label {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 9px;
+      font-weight: 900;
+    }
+
+    .slot-a .slot-label { color: #6366f1; }
+    .slot-b .slot-label { color: #059669; }
+    .slot-c .slot-label { color: #d97706; }
+
+    .slot-value {
+      display: block;
+      color: #334155;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.45;
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .palette-area { display: flex; flex-direction: column; gap: 8px; }
+
+    .harmony-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #94a3b8;
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .harmony-control select {
+      max-width: 125px;
+      padding: 5px 7px;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      outline: none;
+      background: #f8fafc;
+      color: #475569;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 11px 8px;
+      border: 1px solid #e2e8f0;
+      border-radius: 15px;
+      background: #f8fafc;
+    }
+
+    .color-item { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+
+    .swatch {
+      width: 37px;
+      height: 37px;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      box-shadow: 0 0 0 1px #cbd5e1;
+      transition: transform .18s ease;
+    }
+
+    .swatch:active { transform: scale(.9); }
+
+    .hex-button {
+      padding: 2px 5px;
+      border: 0;
+      border-radius: 5px;
+      background: transparent;
+      color: #475569;
+      font-family: ui-monospace, monospace;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .footer-actions {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px;
+    }
+
+    .action-button {
+      min-height: 45px;
+      padding: 11px 13px;
+      border: 0;
+      border-radius: 13px;
+      font-size: 12px;
+      font-weight: 900;
+      transition: background .18s ease, transform .18s ease;
+    }
+
+    .action-button:active { transform: scale(.98); }
+    .copy-button { background: #f1f5f9; color: #475569; }
+    .copy-button:hover { background: #e2e8f0; }
+    .generate-button { background: #0f172a; color: #fff; }
+    .generate-button:hover { background: #4f46e5; }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 5;
+      max-width: calc(100vw - 30px);
+      padding: 10px 16px;
+      transform: translate(-50%, 10px);
+      border-radius: 30px;
+      background: rgba(15, 23, 42, .94);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      opacity: 0;
+      pointer-events: none;
+      transition: .2s ease;
+      text-align: center;
+    }
+
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .hidden { display: none !important; }
+    .pop { animation: popIn .22s cubic-bezier(.16, 1, .3, 1); }
+
+    @keyframes popIn {
+      from { transform: scale(.97); opacity: .65; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    @media (max-width: 360px) {
+      body { padding: 10px; }
+      .app { padding: 15px; gap: 12px; }
+      h1 { font-size: 15px; }
+      .keyword-card { min-height: 120px; padding: 8px 6px; }
+      .keyword-text { font-size: 11px; }
+      .sentence-text { font-size: 13px; }
+      .slot-value { font-size: 9px; }
+      .action-button { font-size: 11px; padding-inline: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="title-wrap">
+        <span class="header-icon" aria-hidden="true">🎨</span>
+        <h1>그림 소재 & 컬러 뽑기</h1>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="주제 생성 방식">
+      <button class="tab active" id="tab-keyword" type="button" aria-pressed="true">🏷️ 키워드 버전</button>
+      <button class="tab" id="tab-sentence" type="button" aria-pressed="false">📖 문장 버전</button>
+    </nav>
+
+    <section class="topic-area">
+      <div class="section-heading">
+        <span class="section-label" id="mode-label">랜덤 키워드 3가지</span>
+      </div>
+
+      <div id="view-keyword" class="keyword-grid">
+        <article class="keyword-card"><span class="keyword-number">1</span><span class="keyword-text" id="kw-0">비 오는 편의점 앞</span></article>
+        <article class="keyword-card"><span class="keyword-number">2</span><span class="keyword-text" id="kw-1">이어폰을 낀 고양이</span></article>
+        <article class="keyword-card"><span class="keyword-number">3</span><span class="keyword-text" id="kw-2">레몬 탄산수</span></article>
+      </div>
+
+      <div id="view-sentence" class="sentence-view hidden">
+        <div class="sentence-card">
+          <span class="sentence-label">랜덤 문장 주제</span>
+          <p id="sentence-text" class="sentence-text">문장을 생성하고 있습니다.</p>
+        </div>
+        <div class="slot-grid" aria-label="문장 구성 요소">
+          <div class="slot slot-a"><span class="slot-label">A · 주체</span><span id="slot-a" class="slot-value">-</span></div>
+          <div class="slot slot-b"><span class="slot-label">B · 대상</span><span id="slot-b" class="slot-value">-</span></div>
+          <div class="slot slot-c"><span class="slot-label">C · 행동</span><span id="slot-c" class="slot-value">-</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="palette-area">
+      <div class="section-heading">
+        <span class="section-label">랜덤 3색 팔레트</span>
+        <label class="harmony-control" for="color-harmony">
+          배색
+          <select id="color-harmony">
+            <option value="harmonious">조화로운 배색</option>
+            <option value="pastel">부드러운 파스텔</option>
+            <option value="vivid">쨍한 비비드</option>
+            <option value="random">완전 무작위</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="palette">
+        <div class="color-item">
+          <button class="swatch" id="color-swatch-0" type="button" aria-label="첫 번째 색상 복사" style="background:#6366F1"></button>
+          <button class="hex-button" id="color-hex-0" type="button">#6366F1</button>
+        </div>
+        <div class="color-item">
+          <button class="swatch" id="color-swatch-1" type="button" aria-label="두 번째 색상 복사" style="background:#EC4899"></button>
+          <button class="hex-button" id="color-hex-1" type="button">#EC4899</button>
+        </div>
+        <div class="color-item">
+          <button class="swatch" id="color-swatch-2" type="button" aria-label="세 번째 색상 복사" style="background:#F59E0B"></button>
+          <button class="hex-button" id="color-hex-2" type="button">#F59E0B</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-actions">
+      <button class="action-button copy-button" id="copy-button" type="button">📋 복사</button>
+      <button class="action-button generate-button" id="generate-button" type="button">🎲 새로운 주제 뽑기</button>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // --------------------------------------------------
+    // 1. 키워드 데이터
+    // --------------------------------------------------
+    const ALL_KEYWORDS = [
+      "퇴근길", "컵라면", "동전노래방", "장마", "자판기",
+"야근", "택시", "텀블러", "산책", "빨래",
+"냉장고", "알람", "이불", "귤", "영수증",
+"마트", "계단", "횡단보도", "스니커즈", "버스카드",
+"라디오", "모래시계", "유리구슬", "막차", "열쇠",
+"등대", "성냥", "빈의자", "그림자", "서재",
+"빈티지 카메라", "아이스크림", "이어폰", "빗방울", "아메리카노",
+"운동화", "삼각김밥", "육교", "뒷문", "눈맞춤",
+"강아지", "스케이트보드", "꽃다발", "직장인", "헤드셋",
+"고양이", "마녀", "인형", "여행자", "밤하늘",
+"유리병", "시계탑", "골목길", "비눗방울", "사막",
+"도서관", "종이비행기", "반딧불이", "온실", "피아노",
+"첫사랑", "일요일", "폭풍", "비밀편지", "일기장",
+"불꽃놀이", "산들바람", "윤슬"
+    ];
+
+    // --------------------------------------------------
+    // 2. 문장 생성기 데이터
+    // 문장 생성기 파일의 주체·상황·대상별 행동 데이터를 사용합니다.
+    // --------------------------------------------------
+    const SLOT_A = [
+      "대학생", "직장인", "자취생", "초등학생", "중학생",
+      "카페 직원", "배달 기사", "택배 기사", "요리사", "미용사",
+      "회사원", "주부", "동네 주민", "서점 직원", "빵집 사장",
+      "여행객", "사진작가", "청소부", "운동선수", "산책객"
+    ];
+
+    const SLOT_MODIFIER = [
+      "출근길에", "퇴근길에", "비 오는 날에", "햇살 좋은 오후에",
+      "늦은 밤에", "이른 아침에", "나른한 오후에", "주말 아침에",
+      "조용한 골목에서", "복잡한 거리에서", "한적한 공원에서",
+      "바람 부는 날에", "눈 내리는 날에", "따뜻한 햇살 아래에서",
+      "점심시간에", "휴일 오후에", "동네 카페에서",
+      "분주한 주방에서", "여유로운 저녁에", "집으로 돌아가는 길에"
+    ];
+
+    const SLOT_B_ACTIONS = {
+      "종이 쇼핑백": ["든다", "옮긴다", "내려놓는다"],
+      "테이크아웃 커피": ["마신다", "든다", "내려놓는다"],
+      "접이식 우산": ["펼친다", "접는다", "든다"],
+      "무선 이어폰": ["귀에 꽂는다", "빼낸다", "손에 든다"],
+      "휴대폰": ["들여다본다", "확인한다", "내려놓는다"],
+      "에코백": ["어깨에 멘다", "든다", "내려놓는다"],
+      "책 한 권": ["읽는다", "펼친다", "덮는다"],
+      "노란 장바구니": ["든다", "옮긴다", "내려놓는다"],
+      "운동화 한 켤레": ["신는다", "벗는다", "손에 든다"],
+      "빨간 머그컵": ["든다", "기울인다", "내려놓는다"],
+      "도시락 통": ["연다", "닫는다", "든다"],
+      "작은 화분": ["든다", "옮긴다", "내려놓는다"],
+      "택배 상자": ["연다", "들어 올린다", "옮긴다"],
+      "빵 봉투": ["연다", "든다", "내려놓는다"],
+      "자전거 헬멧": ["쓴다", "벗는다", "손에 든다"],
+      "목도리": ["목에 두른다", "벗는다", "고쳐 맨다"],
+      "손편지": ["읽는다", "펼친다", "접는다"],
+      "카메라": ["든다", "목에 건다", "내려놓는다"],
+      "비닐 우산": ["펼친다", "접는다", "든다"],
+      "꽃다발": ["든다", "안는다", "바라본다"]
+    };
+
+    const SLOT_B = Object.keys(SLOT_B_ACTIONS);
+
+    // --------------------------------------------------
+    // 3. 상태값 및 공통 도구
+    // --------------------------------------------------
+    let currentMode = "keyword";
+    let currentColors = ["#6366F1", "#EC4899", "#F59E0B"];
+    let currentSentence = "";
+    let toastTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function pickRandom(items) {
+      return items[Math.floor(Math.random() * items.length)];
+    }
+
+    function triggerPop(element) {
+      if (!element) return;
+      element.classList.remove("pop");
+      void element.offsetWidth;
+      element.classList.add("pop");
+    }
+
+    // --------------------------------------------------
+    // 4. 모드 전환
+    // --------------------------------------------------
+    function switchMode(mode) {
+      currentMode = mode;
+      const isKeyword = mode === "keyword";
+
+      $("tab-keyword").classList.toggle("active", isKeyword);
+      $("tab-sentence").classList.toggle("active", !isKeyword);
+      $("tab-keyword").setAttribute("aria-pressed", String(isKeyword));
+      $("tab-sentence").setAttribute("aria-pressed", String(!isKeyword));
+      $("view-keyword").classList.toggle("hidden", !isKeyword);
+      $("view-sentence").classList.toggle("hidden", isKeyword);
+      $("mode-label").textContent = isKeyword ? "랜덤 키워드 3가지" : "대상별 행동을 조합한 문장";
+    }
+
+    // --------------------------------------------------
+    // 5. 키워드 생성
+    // --------------------------------------------------
+    function generateKeywords() {
+      const pool = [...ALL_KEYWORDS];
+
+      for (let i = 0; i < 3; i++) {
+        const index = Math.floor(Math.random() * pool.length);
+        const keyword = pool.splice(index, 1)[0];
+        const element = $(`kw-${i}`);
+        element.textContent = keyword;
+        triggerPop(element.closest(".keyword-card"));
+      }
+    }
+
+    // --------------------------------------------------
+    // 6. 한글 조사 처리 및 문장 생성
+    // --------------------------------------------------
+    function hasBatchim(word) {
+      const chars = Array.from(String(word).trim());
+      if (chars.length === 0) return false;
+
+      const code = chars[chars.length - 1].charCodeAt(0);
+      if (code < 0xAC00 || code > 0xD7A3) return false;
+
+      return (code - 0xAC00) % 28 !== 0;
+    }
+
+    function addJosa(word, withBatchim, withoutBatchim) {
+      return word + (hasBatchim(word) ? withBatchim : withoutBatchim);
+    }
+
+    function generateSentence() {
+      const subject = pickRandom(SLOT_A);
+      const modifier = pickRandom(SLOT_MODIFIER);
+      const object = pickRandom(SLOT_B);
+      const actions = SLOT_B_ACTIONS[object];
+
+      if (!Array.isArray(actions) || actions.length === 0) {
+        throw new Error(`대상 '${object}'에 연결된 행동이 없습니다.`);
+      }
+
+      const action = pickRandom(actions);
+      const sentence = `${modifier} ${addJosa(subject, "이", "가")} ${addJosa(object, "을", "를")} ${action}.`;
+      currentSentence = sentence;
+
+      $("sentence-text").textContent = `“${sentence}”`;
+      $("slot-a").textContent = subject;
+      $("slot-b").textContent = object;
+      $("slot-c").textContent = action;
+
+      triggerPop($("sentence-text").closest(".sentence-card"));
+      triggerPop($("slot-a").closest(".slot-grid"));
+    }
+
+    // --------------------------------------------------
+    // 7. 3색 팔레트 생성
+    // --------------------------------------------------
+    function randomRange(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function hslToHex(h, s, l) {
+      l /= 100;
+      const a = s * Math.min(l, 1 - l) / 100;
+      const channel = (n) => {
+        const k = (n + h / 30) % 12;
+        const value = l - a * Math.max(Math.min(k - 3, 9 - k, 1), -1);
+        return Math.round(255 * value).toString(16).padStart(2, "0");
+      };
+      return `#${channel(0)}${channel(8)}${channel(4)}`.toUpperCase();
+    }
+
+    function generateColorsOnly() {
+      const harmony = $("color-harmony").value;
+      const baseHue = randomRange(0, 359);
+      let colors = [];
+
+      if (harmony === "harmonious") {
+        const hues = [baseHue, (baseHue + 35) % 360, (baseHue + 165) % 360];
+        colors = hues.map((h, i) => hslToHex(
+          h,
+          i === 2 ? randomRange(65, 90) : randomRange(45, 75),
+          i === 0 ? randomRange(30, 50) : randomRange(50, 72)
+        ));
+      } else if (harmony === "pastel") {
+        const hues = [baseHue, (baseHue + 60) % 360, (baseHue + 180) % 360];
+        colors = hues.map(h => hslToHex(h, randomRange(55, 85), randomRange(76, 88)));
+      } else if (harmony === "vivid") {
+        const hues = [baseHue, (baseHue + 120) % 360, (baseHue + 240) % 360];
+        colors = hues.map(h => hslToHex(h, randomRange(80, 100), randomRange(48, 60)));
+      } else {
+        colors = Array.from({ length: 3 }, () =>
+          `#${Math.floor(Math.random() * 0xFFFFFF).toString(16).padStart(6, "0")}`.toUpperCase()
+        );
+      }
+
+      currentColors = colors;
+      colors.forEach((color, index) => {
+        $(`color-swatch-${index}`).style.backgroundColor = color;
+        $(`color-hex-${index}`).textContent = color;
+        triggerPop($(`color-swatch-${index}`));
+      });
+    }
+
+    // --------------------------------------------------
+    // 8. 전체 생성 및 복사
+    // --------------------------------------------------
+    function generateAll() {
+      if (currentMode === "keyword") {
+        generateKeywords();
+      } else {
+        generateSentence();
+      }
+      generateColorsOnly();
+    }
+
+    function showToast(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    async function copyText(text, message) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+        } else {
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
+          const copied = document.execCommand("copy");
+          textarea.remove();
+          if (!copied) throw new Error("복사 명령이 실행되지 않았습니다.");
+        }
+        showToast(message);
+      } catch (error) {
+        showToast("복사에 실패했어요. 내용을 직접 선택해 주세요.");
+      }
+    }
+
+    function copyHex(index) {
+      copyText(currentColors[index], `컬러 코드 ${currentColors[index]} 복사 완료!`);
+    }
+
+    function copyAllSummary() {
+      let topicText;
+
+      if (currentMode === "keyword") {
+        const keywords = [0, 1, 2].map(index => $(`kw-${index}`).textContent);
+        topicText = `[키워드] ${keywords.join(" / ")}`;
+      } else {
+        topicText = `[문장 주제] ${currentSentence}`;
+        topicText += `\n[A 주체] ${$("slot-a").textContent}`;
+        topicText += `\n[B 대상] ${$("slot-b").textContent}`;
+        topicText += `\n[C 행동] ${$("slot-c").textContent}`;
+      }
+
+      copyText(`${topicText}\n[3색 팔레트] ${currentColors.join(", ")}`, "주제와 3가지 컬러 코드가 복사됐어요!");
+    }
+
+    // --------------------------------------------------
+    // 9. 이벤트 연결 및 초기 화면
+    // --------------------------------------------------
+    $("tab-keyword").addEventListener("click", () => switchMode("keyword"));
+    $("tab-sentence").addEventListener("click", () => switchMode("sentence"));
+    $("generate-button").addEventListener("click", generateAll);
+    $("copy-button").addEventListener("click", copyAllSummary);
+    $("color-harmony").addEventListener("change", generateColorsOnly);
+
+    [0, 1, 2].forEach(index => {
+      $(`color-swatch-${index}`).addEventListener("click", () => copyHex(index));
+      $(`color-hex-${index}`).addEventListener("click", () => copyHex(index));
+    });
+
+    generateKeywords();
+    generateSentence();
+    generateColorsOnly();
+  </script>
+</body>
+</html>
